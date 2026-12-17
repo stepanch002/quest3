@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#1b3a5c">
+    <title>Умничка!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            background-color: #1b3a5c;
+            background-image: linear-gradient(160deg, #122c47 0%, #1f4e79 40%, #3d7ea6 78%, #7fb6d9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+        .snow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .snow--back {
+            z-index: 0;
+        }
+        .snow--front {
+            z-index: 1000;
+            opacity: 0.55;
+        }
+        .snow i {
+            position: absolute;
+            top: -40px;
+            display: block;
+            border-radius: 50%;
+            background: #ffffff;
+            will-change: transform;
+            animation-name: fall, sway;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+        }
+        .snow i.flake {
+            background: transparent;
+            border-radius: 0;
+            color: #ffffff;
+            font-style: normal;
+            line-height: 1;
+            text-align: center;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            animation-name: fall, sway, twinkle;
+            animation-timing-function: linear, ease-in-out, ease-in-out;
+            animation-iteration-count: infinite, infinite, infinite;
+        }
+        @keyframes fall {
+            0%   { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(115vh) rotate(360deg); }
+        }
+        @keyframes sway {
+            0%, 100% { margin-left: -16px; }
+            50%      { margin-left: 16px; }
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.95; }
+            50%      { opacity: 0.45; }
+        }
+        .card {
+            position: relative;
+            z-index: 1;
+            background: rgba(252, 254, 255, 0.97);
+            border-radius: 26px;
+            padding: 46px 42px 40px;
+            max-width: 680px;
+            width: 100%;
+            box-shadow: 0 28px 70px rgba(5, 22, 40, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        h1 {
+            font-family: 'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive;
+            font-size: 2.9em;
+            font-weight: normal;
+            color: #1b5e8a;
+            line-height: 1.2;
+            margin-bottom: 26px;
+            text-align: center;
+            letter-spacing: 1px;
+            animation: fadeIn 1.2s ease;
+        }
+        .letter p {
+            font-size: 1.14em;
+            line-height: 1.75;
+            color: #22313d;
+            margin-bottom: 16px;
+        }
+        .note {
+            margin: 22px 0;
+            padding: 22px 26px;
+            background: linear-gradient(135deg, #fff7e0 0%, #ffeec2 100%);
+            border-left: 6px solid #d4a017;
+            border-radius: 16px;
+            font-size: 1.12em;
+            line-height: 1.65;
+            color: #4a3410;
+            box-shadow: inset 0 0 0 1px rgba(212, 160, 23, 0.18);
+        }
+        .letter p:last-child {
+            margin-bottom: 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 480px) {
+            body { padding: 16px 12px; }
+            .card { padding: 34px 22px 28px; border-radius: 20px; }
+            h1 { font-size: 2.2em; }
+            .letter p { font-size: 1.06em; line-height: 1.65; }
+            .note { padding: 18px 18px; font-size: 1.04em; }
+            .snow--front { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body>
+    <div class="snow snow--back" aria-hidden="true" id="snow-back"></div>
+    <div class="snow snow--front" aria-hidden="true" id="snow-front"></div>
+
+    <main class="card">
+        <h1>Умничка!</h1>
+
+        <div class="letter">
+            <p>Какая ты у меня смышлёная, конечно же это твой день рождения!🎂🎉🎈🎁🥳🎊🍰🧁🕯️✨</p>
+            <p>Наверняка ты уже доехала до точки назначения, а дальше отправляйся пешком нахаживать свои шажочки😄 Воспользуйся qr кодом №2. Я уже открыл к нему доступ!</p>
+            <p>Там ты заберешь свой приз, собирал тебе его я сам.</p>
+            <div class="note">Проверь только целостность чёрной коробки и наличие пломбы(Серебристая наклейка должна быть ровная и без дефектов), эту черную коробку вскроешь когда будешь дома.</div>
+            <p>Удачи! Хорошей прогулки, целую😘</p>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            var back = document.getElementById('snow-back');
+            var front = document.getElementById('snow-front');
+            if (!back || !front) return;
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var slowdown = reduce ? 2.4 : 1;
+
+            function make(host, count, flakeRatio, sizeMin, sizeMax) {
+                var frag = document.createDocumentFragment();
+                for (var n = 0; n < count; n++) {
+                    var el = document.createElement('i');
+                    var isFlake = !reduce && Math.random() < flakeRatio;
+                    var size = sizeMin + Math.random() * (sizeMax - sizeMin);
+                    var fallDur = (6 + Math.random() * 7) * slowdown;
+                    var swayDur = (2.4 + Math.random() * 2.6) * (reduce ? 1.6 : 1);
+                    var delay = -Math.random() * 13 * slowdown;
+
+                    if (isFlake) {
+                        el.className = 'flake';
+                        el.textContent = '\u2744';
+                        el.style.fontSize = Math.round(size * 1.6) + 'px';
+                        el.style.width = Math.round(size * 1.6) + 'px';
+                        el.style.height = Math.round(size * 1.6) + 'px';
+                        el.style.animationDuration = fallDur + 's, ' + swayDur + 's, ' + (1.5 + Math.random() * 1.6) + 's';
+                    } else {
+                        el.style.width = Math.round(size) + 'px';
+                        el.style.height = Math.round(size) + 'px';
+                        el.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
+                        el.style.boxShadow = '0 0 6px rgba(255,255,255,0.7)';
+                        el.style.animationDuration = fallDur + 's, ' + swayDur + 's';
+                    }
+
+                    el.style.left = (Math.random() * 100) + 'vw';
+                    el.style.animationDelay = delay + 's, ' + (delay / 2) + 's' + (isFlake ? ', ' + (delay / 3) + 's' : '');
+                    frag.appendChild(el);
+                }
+                host.appendChild(frag);
+            }
+
+            make(back, 95, 0.28, 4, 9);
+            make(front, 35, 0.4, 3, 6);
+        })();
+    </script>
+</body>
+</html>
